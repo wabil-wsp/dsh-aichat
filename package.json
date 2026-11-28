@@ -1,0 +1,61 @@
+{
+  "name": "dsh-aichat",
+  "version": "1.0.0",
+  "description": "AI chat dock for the DeepSeek Harness Web GUI: DeepSeek, 智谱 GLM, 千问 and Kimi in one draggable, resizable, tabbed floating window — with a loopback reverse proxy for the sites that refuse to be framed.",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib/",
+    "proxy.cjs",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "deepseek",
+    "glm",
+    "zhipu",
+    "qwen",
+    "kimi",
+    "chat",
+    "panel",
+    "iframe",
+    "reverse-proxy"
+  ],
+  "license": "MIT",
+  "author": {
+    "name": "345022596",
+    "email": "345022596@qq.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/345022596/dsh-aichat.git"
+  },
+  "homepage": "https://github.com/345022596/dsh-aichat#readme",
+  "bugs": {
+    "url": "https://github.com/345022596/dsh-aichat/issues"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "os": [
+    "win32",
+    "darwin",
+    "linux"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "dsh": {
+    "client": {
+      "platform": "web"
+    }
+  }
+}

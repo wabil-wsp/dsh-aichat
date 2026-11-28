@@ -1,0 +1,6 @@
+# Bundle-style install: add "dsh-aichat" to the profile's dsh.profile.bundles
+# (profiles/web/package.json) and this row registers itself on boot.
+# Plain install: copy this row into <DSH_HOME>/profiles/web/cordis.patch.yml.
+- insert:
+    - id: dsh-aichat
+      name: dsh-aichat
