@@ -31,16 +31,15 @@
   ],
   "license": "MIT",
   "author": {
-    "name": "345022596",
-    "email": "345022596@qq.com"
+    "name": "345022596"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/345022596/dsh-aichat.git"
+    "url": "git+https://github.com/GITHUB_USER/dsh-aichat.git"
   },
-  "homepage": "https://github.com/345022596/dsh-aichat#readme",
+  "homepage": "https://github.com/GITHUB_USER/dsh-aichat#readme",
   "bugs": {
-    "url": "https://github.com/345022596/dsh-aichat/issues"
+    "url": "https://github.com/GITHUB_USER/dsh-aichat/issues"
   },
   "engines": {
     "node": ">=20"
