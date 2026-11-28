@@ -24,7 +24,7 @@
 ```bash
 # 1) 装包（任选一种）
 dsh plugin --profile web add dsh-aichat
-# dsh plugin --profile web add github:GITHUB_USER/dsh-aichat
+# dsh plugin --profile web add github:wabil-wsp/dsh-aichat
 # dsh plugin --profile web add ./dsh-aichat-1.0.0.tgz
 ```
 
@@ -144,4 +144,4 @@ curl http://127.0.0.1:<GUI 端口>/dsh-aichat/api
 
 ## License
 
-MIT © GITHUB_USER
+MIT © wabil-wsp
