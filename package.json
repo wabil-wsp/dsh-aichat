@@ -1,6 +1,6 @@
 {
   "name": "dsh-aichat",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "AI chat dock for the DeepSeek Harness Web GUI: DeepSeek, 智谱 GLM, 千问 and Kimi in one draggable, resizable, tabbed floating window — with a loopback reverse proxy for the sites that refuse to be framed.",
   "type": "module",
   "main": "lib/index.js",

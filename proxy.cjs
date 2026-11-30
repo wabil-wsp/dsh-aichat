@@ -149,13 +149,73 @@ function sanitizeSetCookie(values) {
   })
 }
 
+/**
+ * Drop → paste bridge, injected into every proxied site.
+ *
+ * Pasting an image works on all of these composers, but several sites either
+ * ignore an OS file drop (Qianwen's handler calls preventDefault and then does
+ * nothing when it is not happy with the drop target) or never wired one up.
+ * Rather than guessing from `defaultPrevented`, this watches the network for an
+ * upload-ish request after the drop and only falls back to a synthetic paste —
+ * the code path the user already proved works — when nothing was uploaded.
+ */
+const DROP_BRIDGE = [
+  '(function(){',
+  'if(window.__aichatDropBridge)return;window.__aichatDropBridge=1;',
+  'var lastUpload=0;',
+  'var UP=/upload|material|restore|binary|attach|\\/file\\//i;',
+  'try{var f=window.fetch;if(f&&!f.__aichatHooked){var wf=function(i){try{var u=typeof i==="string"?i:(i&&i.url)||"";if(UP.test(String(u)))lastUpload=Date.now()}catch(e){};return f.apply(this,arguments)};wf.__aichatHooked=1;window.fetch=wf}}catch(e){}',
+  'try{',
+  'var xo=XMLHttpRequest.prototype.open;',
+  'if(xo&&!xo.__aichatHooked){var wo=function(m,u){try{this.__aichatUrl=String(u)}catch(e){};return xo.apply(this,arguments)};wo.__aichatHooked=1;XMLHttpRequest.prototype.open=wo}',
+  'var xs=XMLHttpRequest.prototype.send;',
+  'if(xs&&!xs.__aichatHooked){var ws=function(){try{if(UP.test(String(this.__aichatUrl||"")))lastUpload=Date.now()}catch(e){};return xs.apply(this,arguments)};ws.__aichatHooked=1;XMLHttpRequest.prototype.send=ws}',
+  '}catch(e){}',
+  'function focusTarget(){',
+  'var a=document.activeElement;',
+  'if(a&&a!==document.body&&a!==document.documentElement)return a;',
+  'var c=document.querySelector("textarea,[contenteditable]");',
+  'return c||document.body;',
+  '}',
+  'function bridge(files,dropAt){',
+  'try{',
+  'if(lastUpload>dropAt)return;',
+  'var C=window.ClipboardEvent;if(!C)return;',
+  'var dt=new DataTransfer();',
+  'for(var i=0;i<files.length;i++)dt.items.add(files[i]);',
+  'var t=focusTarget();',
+  'try{t.focus&&t.focus()}catch(e){}',
+  'var ev=new C("paste",{clipboardData:dt,bubbles:true,cancelable:true});',
+  't.dispatchEvent(ev);',
+  'if(!ev.defaultPrevented){document.dispatchEvent(new C("paste",{clipboardData:dt,bubbles:true,cancelable:true}))}',
+  '}catch(e){}',
+  '}',
+  'window.addEventListener("drop",function(e){',
+  'var tr=e.dataTransfer;',
+  'if(!tr||!tr.files||tr.files.length===0)return;',
+  'var files=[];',
+  'for(var i=0;i<tr.files.length;i++)files.push(tr.files[i]);',
+  'var dropAt=Date.now();',
+  'setTimeout(function(){bridge(files,dropAt)},1200);',
+  '},false);',
+  '})();',
+].join('')
+
 function rewriteHtml(html, target) {
   let out = html
     .replace(/\s+crossorigin(=(["'])[^"']*\2)?/gi, '')
     .replace(/\s+integrity=(["'])[^"']*\1/gi, '')
     .replace(/\s+onerror=(["'])[^"']*\1/gi, '')
-  if (target === null || target === undefined || target.shim !== true) return out
-  const tag = `<script>window.__aichatPageHost=${JSON.stringify(target.host)}</script><script>${SHIM}</script>`
+  if (target === null || target === undefined) return out
+  const parts = []
+  if (target.shim === true) {
+    // Multi-host sites need the origin/path shim before their own bundles run.
+    parts.push(`<script>window.__aichatPageHost=${JSON.stringify(target.host)}</script>`)
+    parts.push(`<script>${SHIM}</script>`)
+  }
+  // Every proxied site gets the drop→paste bridge.
+  parts.push(`<script>${DROP_BRIDGE}</script>`)
+  const tag = parts.join('')
   if (/<head[^>]*>/i.test(out)) return out.replace(/<head[^>]*>/i, (match) => match + tag)
   if (/<html[^>]*>/i.test(out)) return out.replace(/<html[^>]*>/i, (match) => match + tag)
   return tag + out
