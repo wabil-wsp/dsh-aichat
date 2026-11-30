@@ -40,7 +40,7 @@ dsh plugin --profile web add dsh-aichat
 # 3) 重启 DSH 桌面端
 ```
 
-> 也可以把本包当作 **bundle** 使用：它自带 `cordis.patch.yml`，把 `dsh-aichat` 加进
+> **本包声明了 `dsh.bundle`**，所以 `dsh plugin add` 会自动把它加进 profile 的 bundle 层栈（`dsh.profile.bundles`），上面的手写 patch 行就不需要了 —— 只有手工复制目录安装时，才需要让 `dsh-aichat` 出现在 `dsh.profile.bundles` 里，或者写那一行 patch。原先的说明：把 `dsh-aichat` 加进
 > `profiles/web/package.json` 的 `dsh.profile.bundles` 后，就不必再手写上面那行 patch。
 
 ## 使用
